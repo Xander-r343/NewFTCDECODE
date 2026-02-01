@@ -39,13 +39,10 @@ public class FarRedV2 extends LinearOpMode {
     Spindexer spindexer;
     double [] values;
     boolean stopAiming = false;
-    boolean preparedForPickup = false;
-    boolean wentToTheWall = false;
-    double pickupBallSpeed = 0.25;
+    double pickupBallSpeed = 0.22;
     double regularPathSpeed = 1.0;
     public int motifNumber = 0;
-    boolean ball1pickedUp = false;
-    boolean ball2pickedUp = false;
+    int errorSpeed = 100;
 
     private enum  AutonomousState{
         SCAN_APRILTAG, INIT, SHOOT_1, DRIVE_TO_PICKUP_FAR, PICKUP_BALL_FAR_PICKUP, DRIVE_BACK_FROM_FAR_PICKUP,
@@ -101,17 +98,19 @@ public class FarRedV2 extends LinearOpMode {
             turret.setServoPoseManaul(0.95);
             if(!stopAiming)
             {
-                turret.setFlywheelToRPM((int)values[1]);
-                turret.setTurretUsingVelAim();
+                turret.setFlywheelToRPM((int)(values[1]));
             }
             switch (AutoState) {
 
                 case INIT:
-                    if(spindexer.getFlickerState() == Spindexer.FlickerServoState.RELOADED && runtime.seconds() > 2){
+                    if(spindexer.getFlickerState() == Spindexer.FlickerServoState.RELOADED && runtime.seconds() > 2&& turret.flywheelIsUpToSpeed((int)(values[1]),errorSpeed)){
                         AutoState = AutonomousState.SHOOT_1;
+                        turret.setTurretUsingVelAim();
                         break;
                     }
                     else{
+                        pods.holdPosition(88,20,0,1);
+                        turret.setTurretUsingVelAim();
                         break;
                     }
                 case SHOOT_1:
@@ -121,9 +120,12 @@ public class FarRedV2 extends LinearOpMode {
                         if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
                                 Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
                             AutoState = AutonomousState.DRIVE_TO_PICKUP_FAR;
+                            turret.setIntakeSpeed(0);
                             break;
                         }
                         else{
+                            turret.setIntakeSpeed(0.5);
+                            turret.setTurretUsingVelAim();
                             //if we haven't fired 3 balls yet, break; and come back in later
                             break;
                         }
@@ -152,7 +154,7 @@ public class FarRedV2 extends LinearOpMode {
                     }
                     case DRIVE_TO_PICKUP_FAR:
                     //strafe to far pickup and turn to orient spike mark before pickuup
-                    if(pods.holdPosition(103, 37.5,-90, regularPathSpeed)){
+                    if(pods.holdPosition(103, 60,-90, regularPathSpeed)){
                         //set intake speed to prepare for ball
                         turret.setIntakeSpeed(1.0);
                         //go to next state to actually pickup
@@ -164,7 +166,7 @@ public class FarRedV2 extends LinearOpMode {
                     }
                 case PICKUP_BALL_FAR_PICKUP:
                     //drive robot into the 3 balls and pick them up
-                    if(pods.holdPosition(128, 37.5, -90, pickupBallSpeed)){
+                    if(pods.holdPosition(128, 60, -90, pickupBallSpeed-0.05)){
                         AutoState = AutonomousState.DRIVE_BACK_FROM_FAR_PICKUP;
                     }else{
                         //auto spin spindexer to next state after detecting a ball
@@ -195,71 +197,77 @@ public class FarRedV2 extends LinearOpMode {
                             }
                         }
                         //make sure odo is driving
-                        pods.holdPosition(135, 37.5, -90, pickupBallSpeed);
+                        pods.holdPosition(135, 60, -90, pickupBallSpeed-0.05);
                         break;
                     }
                 case DRIVE_BACK_FROM_FAR_PICKUP:
                     //drive back to the far launch zone triangle after pickup
-                    if(pods.holdPosition(90,14,-90,regularPathSpeed)){
+                    if(pods.holdPosition(88,76,-90,regularPathSpeed)){
                         //go next state after reaching the far triangle
                         AutoState = AutonomousState.SHOOT_2;
+                        turret.setTurretUsingVelAim();
+                        timer.reset();
                     }
                     else{
                         //update turret position
-                        turret.turretSetIdealAngleUsingLLandPods();
                         //reset odometry position
-                        pods.holdPosition(90,14,-90,regularPathSpeed);
+                        pods.holdPosition(88,76,-90,regularPathSpeed);
+                        turret.setTurretUsingVelAim();
                         break;
                     }
                 case SHOOT_2:
-                    //fire 3 balls code
-                    if(motifNumber == Config.GPP) {
-                        if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_0_FIRE,
-                                Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
-                            AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
-                            break;
-                        }
-                        else{
-                            //if we haven't fired 3 balls yet, break; and come back in later
-                            break;
+                    //add shooting code here
+                    if(timer.seconds() > 0.5) {
+                        drivetrain.drive(0,0,0);
+                        turret.setTurretUsingVelAim();
+                        if (motifNumber == Config.GPP) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
+                                AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
+                                break;
+                            } else {
+                                //if we haven't fired 3 balls yet, break; and come back in later
+                                break;
+                            }
+                        } else if (motifNumber == Config.PGP) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_0_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
+                                AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
+                                break;
+                            } else {
+                                //if we haven't fired 3 balls yet, break; and come back in later
+                                break;
+                            }
+                        } else if (motifNumber == Config.PPG) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed+100)) {
+                                AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
+                                timer.reset();
+                                break;
+                            } else {
+                                //if we haven't fired 3 balls yet, break; and come back in later
+                                break;
+                            }
                         }
                     }
-                    else if(motifNumber == Config.PGP) {
-                        if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_FIRE,
-                                Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
-                            AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
-                            break;
-                        }
-                        else{
-                            //if we haven't fired 3 balls yet, break; and come back in later
-                            break;
-                        }
-                    }
-                    else if(motifNumber == Config.PPG) {
-                        if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
-                                Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
-                            AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
-                            break;
-                        }
-                        else{
-                            //if we haven't fired 3 balls yet, break; and come back in later
-                            break;
-                        }
+                    else{
+                        turret.setTurretUsingVelAim();
+                        break;
                     }
                     case DRIVE_TO_MIDDLE_PICKUP:
                     //prepare for the pickup by aligning robot with the spike mark
-                    if(pods.holdPosition(103,60,-90,regularPathSpeed)){
+                    if(pods.holdPosition(103,37.5,-90,regularPathSpeed)){
 
                         AutoState = AutonomousState.PICKUP_BALL_MIDDLE_PICKUP;
                     }
                     else{
-                        pods.holdPosition(102,60,-90,regularPathSpeed);
+                        pods.holdPosition(103,37.5,-90,regularPathSpeed);
                         break;
                     }
-                case PICKUP_BALL_MIDDLE_PICKUP:
+                    case PICKUP_BALL_MIDDLE_PICKUP:
                     //run through ball to pick it up
                     turret.setIntakeSpeed(1);
-                    if(pods.holdPosition(126,60,-90,pickupBallSpeed)){
+                    if(pods.holdPosition(126,37.5,-90, pickupBallSpeed)){
                         //stop intake when position is reached
                         turret.setIntakeSpeed(0);
                         AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;
@@ -295,55 +303,63 @@ public class FarRedV2 extends LinearOpMode {
                     }
                 case DRIVE_BACK_FROM_MIDDLE_PICKUP:
                     //drive back to fire ball
-                    if(pods.holdPosition(90,14,-90,regularPathSpeed)){
+                    if(pods.holdPosition(88,73,-90,regularPathSpeed)){
                         AutoState = AutonomousState.SHOOT_3;
+                        timer.reset();
                     }
                     else{
-                        pods.holdPosition(90,14,-90,regularPathSpeed);
+                        pods.holdPosition(88,73,-90,regularPathSpeed);
+                        turret.setTurretUsingVelAim();
                         break;
                     }
                 case SHOOT_3:
-                    //add shooting code here
-                    if(motifNumber == Config.GPP) {
-                        if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
-                                Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
-                            AutoState = AutonomousState.PARK;
-                            break;
+                    if(timer.seconds() > 0.3) {
+                        turret.setTurretUsingVelAim();
+                        drivetrain.drive(0, 0, 0);
+                        //fire 3 balls code
+                        if (motifNumber == Config.GPP) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_0_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
+                                AutoState = AutonomousState.PARK;
+                                break;
+                            } else {
+                                //if we haven't fired 3 balls yet, break; and come back in later
+                                break;
+                            }
+                        } else if (motifNumber == Config.PGP) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
+                                AutoState = AutonomousState.PARK;
+                                break;
+                            } else {
+                                //if we haven't fired 3 balls yet, break; and come back in later
+                                break;
+                            }
+                        } else if (motifNumber == Config.PPG) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
+                                AutoState = AutonomousState.PARK;
+                                break;
+                            } else {
+                                //if we haven't fired 3 balls yet, break; and come back in later
+                                break;
+                            }
                         }
-                        else{
-                            //if we haven't fired 3 balls yet, break; and come back in later
-                            break;
-                        }
+                    }else{
+                        break;
                     }
-                    else if(motifNumber == Config.PGP) {
-                        if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_0_FIRE,
-                                Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
-                            AutoState = AutonomousState.PARK;
-                            break;
-                        }
-                        else{
-                            //if we haven't fired 3 balls yet, break; and come back in later
-                            break;
-                        }
-                    }
-                    else if(motifNumber == Config.PPG) {
-                        if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
-                                Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
-                            AutoState = AutonomousState.PARK;
-                            break;
-                        }
-                        else{
-                            //if we haven't fired 3 balls yet, break; and come back in later
-                            break;
-                        }
-                    }
-                case PARK:
-                    //park outside the far triangle to prepare to open the gate
-                    pods.holdPosition(90,30,0,regularPathSpeed);
-                    stopAiming = true;
-                    turret.setTurretPositionDegrees(0,regularPathSpeed);
+                    case PARK:
+                    if(timer.seconds() > 0.4) {
+                        //park outside the far triangle to prepare to open the gate
+                        pods.holdPosition(100, 70, 0, regularPathSpeed);
+                        stopAiming = true;
+                        turret.setTurretPositionDegrees(0, regularPathSpeed);
                         //shut off flywheel
                         turret.setFlywheelToRPM(0);
+                    }
+                    else{
+                        break;
+                    }
 
 
             }

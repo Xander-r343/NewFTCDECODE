@@ -25,9 +25,9 @@ import dev.nextftc.control.feedback.PIDCoefficients;
 import dev.nextftc.control.feedforward.BasicFeedforwardParameters;
 @Configurable
 public class    Turret {
-    public static PIDCoefficients pidC = new PIDCoefficients(0.011, 0.0, 0.0);
+    public static PIDCoefficients pidC = new PIDCoefficients(0.012, 0.0, 0.0);
 
-    public static BasicFeedforwardParameters ffCoefs = new BasicFeedforwardParameters(0.000006493506494, 0.0, 0.03);
+    public static BasicFeedforwardParameters ffCoefs = new BasicFeedforwardParameters(0.000006493506494, 0.0, 0.037);
 
 
     private Config config;

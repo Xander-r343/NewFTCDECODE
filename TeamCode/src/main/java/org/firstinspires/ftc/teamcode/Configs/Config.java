@@ -38,10 +38,10 @@ public class Config {
 
 
     //pathing values
-    public final double RedAllianceTargetX = 144;
-    public final double RedAllianceTargetY = 144;
-    public final double BlueAllianceTargetY = 144;
-    public final double BlueAllianceTargetX = 0;
+    public final double RedAllianceTargetX = 141;
+    public final double RedAllianceTargetY = 142;
+    public final double BlueAllianceTargetY = 142;
+    public final double BlueAllianceTargetX = 3;
 
     //blackboard keys
     public final String AllianceKey = "allianceKey";
@@ -56,9 +56,9 @@ public class Config {
 
     //pindexer
     //time for axon spindexer with MAX mk2 to move 1 slot position
-    public final double timePerDegInSeconds =0.9;
+    public final double timePerDegInSeconds =0.85;
     //flicker servo time same thing
-    public final double timeForFlickInSeconds = 0.25;
+    public final double timeForFlickInSeconds = 0.30;
 
 
     public final String firingServoName = "firingServo";
