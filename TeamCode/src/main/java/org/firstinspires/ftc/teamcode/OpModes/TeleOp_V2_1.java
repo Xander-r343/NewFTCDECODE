@@ -62,7 +62,12 @@ public class TeleOp_V2_1 extends OpMode {
         timer = new ElapsedTime();
         spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
         spindexer.reloadFlickerServo();
-        turret.setTurretOffset(((double)blackboard.put(config.turretOffsetKey, turret.getTurretPositionDegreesNotOffField())));
+       if((int)blackboard.get(config.AllianceKey )== config.RedAlliance) {
+            turret.setTurretOffset(((double) blackboard.get(config.turretOffsetKey)));
+        }
+        else if ((int)blackboard.get(config.AllianceKey )== config.BlueAlliance) {
+            turret.setTurretOffset((-((double)blackboard.get(config.turretOffsetKey))));
+        }
     }
 
     @Override

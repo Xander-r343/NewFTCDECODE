@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Spindexer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Utilities.AimbotV2;
-@Autonomous(name = "Far Zone Red V2.2.1")
+@Autonomous(name = "Far Zone Red V2.4.1")
 public class FarRedV2 extends LinearOpMode {
     Servo rgb;
     ShooterSubsystem robotSubsystem;
@@ -39,7 +39,7 @@ public class FarRedV2 extends LinearOpMode {
     Spindexer spindexer;
     double [] values;
     boolean stopAiming = false;
-    double pickupBallSpeed = 0.22;
+    double pickupBallSpeed = 0.25;
     double regularPathSpeed = 1.0;
     public int motifNumber = 0;
     int errorSpeed = 100;
@@ -69,7 +69,7 @@ public class FarRedV2 extends LinearOpMode {
         blackboard.put(config.turretOffsetKey, turret.getTurretPositionDegreesNotOffField());
 
         spindexer.reloadFlickerServo();
-        while(opModeInInit()){
+        while(opModeInInit() && !isStopRequested()){
             turret.pipeLineSwitch(2);
             if(turret.getFidicualResults() != Config.GPP || turret.getFidicualResults() != Config.PGP||
                     turret.getFidicualResults() != Config.PPG || runtime.seconds() > 0.5){
@@ -98,24 +98,26 @@ public class FarRedV2 extends LinearOpMode {
             turret.setServoPoseManaul(0.95);
             if(!stopAiming)
             {
-                turret.setFlywheelToRPM((int)(values[1]));
+                turret.setFlywheelToRPM((int)(values[1]*0.98));
             }
             switch (AutoState) {
 
                 case INIT:
-                    if(spindexer.getFlickerState() == Spindexer.FlickerServoState.RELOADED && runtime.seconds() > 2&& turret.flywheelIsUpToSpeed((int)(values[1]),errorSpeed)){
+                    if(spindexer.getFlickerState() == Spindexer.FlickerServoState.RELOADED && runtime.seconds() > 2){
                         AutoState = AutonomousState.SHOOT_1;
                         turret.setTurretUsingVelAim();
                         break;
                     }
                     else{
-                        pods.holdPosition(88,20,0,1);
+                        pods.holdPosition(88,73,0,1);
                         turret.setTurretUsingVelAim();
                         break;
                     }
                 case SHOOT_1:
                     //fire 3 balls
                     //load green in 0 and 2 purples in the other slots TODO
+                    drivetrain.drive(0,0,0);
+                    turret.setIntakeSpeed(0.5);
                     if(motifNumber == Config.GPP) {
                         if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
                                 Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
@@ -124,7 +126,6 @@ public class FarRedV2 extends LinearOpMode {
                             break;
                         }
                         else{
-                            turret.setIntakeSpeed(0.5);
                             turret.setTurretUsingVelAim();
                             //if we haven't fired 3 balls yet, break; and come back in later
                             break;
@@ -168,6 +169,7 @@ public class FarRedV2 extends LinearOpMode {
                     //drive robot into the 3 balls and pick them up
                     if(pods.holdPosition(128, 60, -90, pickupBallSpeed-0.05)){
                         AutoState = AutonomousState.DRIVE_BACK_FROM_FAR_PICKUP;
+                        timer.reset();
                     }else{
                         //auto spin spindexer to next state after detecting a ball
                         if (spindexer.getBallColorImmediately() != Spindexer.color.UNDECTED && pickupTimer.seconds() > 0.01) {
@@ -176,6 +178,7 @@ public class FarRedV2 extends LinearOpMode {
                                 pickupTimer.reset();
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
                                 pods.update();
+                                timer.reset();
                                 break;
                             }
                             //if the spindexer state is 1 and we see a ball move to 2
@@ -183,6 +186,7 @@ public class FarRedV2 extends LinearOpMode {
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_1_PICKUP);
                                 pickupTimer.reset();
                                 pods.update();
+                                timer.reset();
                                 break;
                             }
                             //if the spindexer state is 2 and we see a then end this pickup
@@ -190,6 +194,7 @@ public class FarRedV2 extends LinearOpMode {
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_FIRE);
                                 AutoState = AutonomousState.DRIVE_BACK_FROM_FAR_PICKUP;
                                 turret.setIntakeSpeed(0);
+                                timer.reset();
                                 break;
                             }
                             if(pickupTimer.seconds() > 2){
@@ -219,10 +224,16 @@ public class FarRedV2 extends LinearOpMode {
                     //add shooting code here
                     if(timer.seconds() > 0.5) {
                         drivetrain.drive(0,0,0);
+                        turret.setIntakeSpeed(0.5);
                         turret.setTurretUsingVelAim();
                         if (motifNumber == Config.GPP) {
                             if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
-                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
+                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 150)) {
+                                AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
+                                timer.reset();
+                                break;
+                            }else if(timer.seconds() > 4.5){
+                                timer.reset();
                                 AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
                                 break;
                             } else {
@@ -231,23 +242,38 @@ public class FarRedV2 extends LinearOpMode {
                             }
                         } else if (motifNumber == Config.PGP) {
                             if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_0_FIRE,
-                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
+                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 150)) {
+                                AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
+                                timer.reset();
+                                break;
+                            } else if(timer.seconds() > 4.5){
+                                timer.reset();
                                 AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
                                 break;
-                            } else {
+                            }else {
                                 //if we haven't fired 3 balls yet, break; and come back in later
                                 break;
                             }
                         } else if (motifNumber == Config.PPG) {
                             if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
-                                    Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed+100)) {
+                                    Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed+150)) {
                                 AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
                                 timer.reset();
                                 break;
-                            } else {
+                            } else if(timer.seconds() > 4.5){
+                                timer.reset();
+                                AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
+                                break;
+                            }else {
                                 //if we haven't fired 3 balls yet, break; and come back in later
                                 break;
                             }
+                        }
+                        else if(timer.seconds() > 4.5){
+                            timer.reset();
+                            spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_2_FIRE);
+                            AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
+                            break;
                         }
                     }
                     else{
@@ -257,7 +283,7 @@ public class FarRedV2 extends LinearOpMode {
                     case DRIVE_TO_MIDDLE_PICKUP:
                     //prepare for the pickup by aligning robot with the spike mark
                     if(pods.holdPosition(103,37.5,-90,regularPathSpeed)){
-
+                        timer.reset();
                         AutoState = AutonomousState.PICKUP_BALL_MIDDLE_PICKUP;
                     }
                     else{
@@ -271,6 +297,7 @@ public class FarRedV2 extends LinearOpMode {
                         //stop intake when position is reached
                         turret.setIntakeSpeed(0);
                         AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;
+                        timer.reset();
                         break;
                     }
                     else{
@@ -281,6 +308,7 @@ public class FarRedV2 extends LinearOpMode {
                                 pickupTimer.reset();
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
                                 pods.update();
+                                timer.reset();
                                 break;
                             }
                             //if the spindexer state is 1 and we see a ball move to 2
@@ -288,6 +316,7 @@ public class FarRedV2 extends LinearOpMode {
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_1_PICKUP);
                                 pickupTimer.reset();
                                 pods.update();
+                                timer.reset();
                                 break;
                             }
                             //if the spindexer state is 2 and we see a then end this pickup
@@ -295,25 +324,37 @@ public class FarRedV2 extends LinearOpMode {
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_FIRE);
                                 AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;
                                 turret.setIntakeSpeed(0);
+                                timer.reset();
                                 break;
                             }
+                        }
+                        if(timer.seconds() > 3.5){
+                            AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;
+                            timer.reset();
+                            break;
                         }
                         //make sure odo is driving
                         break;
                     }
                 case DRIVE_BACK_FROM_MIDDLE_PICKUP:
                     //drive back to fire ball
-                    if(pods.holdPosition(88,73,-90,regularPathSpeed)){
+                    if(pods.holdPosition(88,76,-90,regularPathSpeed)){
+                        AutoState = AutonomousState.SHOOT_3;
+                        timer.reset();
+                    }
+                    if(timer.seconds() > 1.4){
                         AutoState = AutonomousState.SHOOT_3;
                         timer.reset();
                     }
                     else{
-                        pods.holdPosition(88,73,-90,regularPathSpeed);
+                        pods.holdPosition(88,76,-90,regularPathSpeed);
                         turret.setTurretUsingVelAim();
                         break;
                     }
+
                 case SHOOT_3:
                     if(timer.seconds() > 0.3) {
+                        turret.setIntakeSpeed(0.5);
                         turret.setTurretUsingVelAim();
                         drivetrain.drive(0, 0, 0);
                         //fire 3 balls code
@@ -362,6 +403,9 @@ public class FarRedV2 extends LinearOpMode {
                     }
 
 
+            }
+            if(runtime.seconds() > 28){
+                AutoState= AutonomousState.PARK;
             }
         }
 

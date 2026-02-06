@@ -38,10 +38,10 @@ public class Config {
 
 
     //pathing values
-    public final double RedAllianceTargetX = 141;
+    public final double RedAllianceTargetX = 142;
     public final double RedAllianceTargetY = 142;
     public final double BlueAllianceTargetY = 142;
-    public final double BlueAllianceTargetX = 3;
+    public final double BlueAllianceTargetX = 2;
 
     //blackboard keys
     public final String AllianceKey = "allianceKey";

@@ -191,7 +191,7 @@ public class OdoPods {
         goToPosition(x, y, h, currentX, currentY, currentHeading, speed);
 
         // Use a tighter tolerance for checking if the target is reached
-        double positionTolerance = 1.5;  // Adjust this as needed for your robot's precision
+        double positionTolerance = 1.8;  // Adjust this as needed for your robot's precision
         double headingTolerance = 3;    // Tolerance for heading in degrees
 
         boolean positionReached = Math.abs(currentX - x) < positionTolerance &&
