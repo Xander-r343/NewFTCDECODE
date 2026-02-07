@@ -160,7 +160,11 @@ public class FarRedV2 extends LinearOpMode {
                     }
                 case PICKUP_BALL_FAR_PICKUP:
                     //drive robot into the 3 balls and pick them up
-                    if (pods.holdPosition(137, 60, -90, pickupBallSpeed + 0.25)) {
+                    if (pods.holdPosition(137, 55, -90, pickupBallSpeed + 0.25)) {
+                        AutoState = AutonomousState.DRIVE_BACK_FROM_FAR_PICKUP;
+                        timer.reset();
+                    }
+                    if (pods.holdPosition(134, 55, -90, pickupBallSpeed + 0.25)) {
                         AutoState = AutonomousState.DRIVE_BACK_FROM_FAR_PICKUP;
                         timer.reset();
                     } else {
@@ -195,7 +199,7 @@ public class FarRedV2 extends LinearOpMode {
                             }
                         }
                         //make sure odo is driving
-                        pods.holdPosition(137, 60, -90, pickupBallSpeed + 0.25);
+                        pods.holdPosition(137, 55, -90, pickupBallSpeed + 0.25);
                         break;
                     }
                 case DRIVE_BACK_FROM_FAR_PICKUP:
@@ -292,7 +296,7 @@ public class FarRedV2 extends LinearOpMode {
                         timer.reset();
                         break;
                     }
-                    if (pods.holdPosition(137, 37.5, -90, pickupBallSpeed + 0.2)) {
+                    if (pods.holdPosition(133, 37.5, -90, pickupBallSpeed + 0.2)) {
                         //stop intake when position is reached
                         turret.setIntakeSpeed(0);
                         AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;

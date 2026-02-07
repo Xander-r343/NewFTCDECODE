@@ -148,7 +148,7 @@ public class FarBlueV2 extends LinearOpMode {
                     }
                 case DRIVE_TO_PICKUP_FAR:
                     //strafe to far pickup and turn to orient spike mark before pickuup
-                    if (pods.holdPosition(41, 60, 90, regularPathSpeed)) {
+                    if (pods.holdPosition(41, 55, 90, regularPathSpeed)) {
                         //set intake speed to prepare for ball
                         turret.setIntakeSpeed(1.0);
                         //go to next state to actually pickup
@@ -160,10 +160,15 @@ public class FarBlueV2 extends LinearOpMode {
                     }
                 case PICKUP_BALL_FAR_PICKUP:
                     //drive robot into the 3 balls and pick them up
-                    if (pods.holdPosition(7, 60, 90, pickupBallSpeed + 0.25)) {
+                    if (pods.holdPosition(7, 55, 90, pickupBallSpeed + 0.25)) {
                         AutoState = AutonomousState.DRIVE_BACK_FROM_FAR_PICKUP;
                         timer.reset();
-                    } else {
+                    }
+                    if (pods.holdPosition(9, 55, 90, pickupBallSpeed + 0.25)) {
+                        AutoState = AutonomousState.DRIVE_BACK_FROM_FAR_PICKUP;
+                        timer.reset();
+                    }
+                    else {
                         //auto spin spindexer to next state after detecting a ball
                         if (spindexer.getBallColorImmediately() != Spindexer.color.UNDECTED && pickupTimer.seconds() > 0.01) {
                             //if the spindexer state is 0 and we see a ball move to 1
@@ -292,7 +297,7 @@ public class FarBlueV2 extends LinearOpMode {
                         timer.reset();
                         break;
                     }
-                    if (pods.holdPosition(7, 37.5, 90, pickupBallSpeed + 0.2)) {
+                    if (pods.holdPosition(10, 37.5, 90, pickupBallSpeed + 0.2)) {
                         //stop intake when position is reached
                         turret.setIntakeSpeed(0);
                         AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;
