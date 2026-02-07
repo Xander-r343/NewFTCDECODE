@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Spindexer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Utilities.AimbotV2;
-@Autonomous(name = "Far Zone Red V2.4.1")
+@Autonomous(name = "Far Zone Blue V2.4.1")
 public class FarBlueV2 extends LinearOpMode {
     Servo rgb;
     ShooterSubsystem robotSubsystem;
@@ -199,10 +199,11 @@ public class FarBlueV2 extends LinearOpMode {
                             }
                             if(pickupTimer.seconds() > 2){
                                 AutoState = AutonomousState.DRIVE_BACK_FROM_FAR_PICKUP;
+                                break;
                             }
                         }
                         //make sure odo is driving
-                        pods.holdPosition(9, 60, -90, pickupBallSpeed-0.05);
+                        pods.holdPosition(9, 60, 90, pickupBallSpeed-0.05);
                         break;
                     }
                 case DRIVE_BACK_FROM_FAR_PICKUP:
@@ -300,6 +301,11 @@ public class FarBlueV2 extends LinearOpMode {
                         timer.reset();
                         break;
                     }
+                    if(timer.seconds() > 1.5){
+                        AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;
+                        timer.reset();
+                        break;
+                    }
                     else{
                         //if we haven't reached the end of the path yet, auto rotate spindexer and hold odometry
                         if (spindexer.getBallColorImmediately() != Spindexer.color.UNDECTED && pickupTimer.seconds() > 0.01) {
@@ -308,7 +314,6 @@ public class FarBlueV2 extends LinearOpMode {
                                 pickupTimer.reset();
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
                                 pods.update();
-                                timer.reset();
                                 break;
                             }
                             //if the spindexer state is 1 and we see a ball move to 2
@@ -316,7 +321,6 @@ public class FarBlueV2 extends LinearOpMode {
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_1_PICKUP);
                                 pickupTimer.reset();
                                 pods.update();
-                                timer.reset();
                                 break;
                             }
                             //if the spindexer state is 2 and we see a then end this pickup
@@ -328,11 +332,7 @@ public class FarBlueV2 extends LinearOpMode {
                                 break;
                             }
                         }
-                        if(timer.seconds() > 3.5){
-                            AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;
-                            timer.reset();
-                            break;
-                        }
+
                         //make sure odo is driving
                         break;
                     }

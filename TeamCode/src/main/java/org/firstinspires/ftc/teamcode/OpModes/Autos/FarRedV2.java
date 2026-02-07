@@ -308,7 +308,6 @@ public class FarRedV2 extends LinearOpMode {
                                 pickupTimer.reset();
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
                                 pods.update();
-                                timer.reset();
                                 break;
                             }
                             //if the spindexer state is 1 and we see a ball move to 2
@@ -316,7 +315,6 @@ public class FarRedV2 extends LinearOpMode {
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_1_PICKUP);
                                 pickupTimer.reset();
                                 pods.update();
-                                timer.reset();
                                 break;
                             }
                             //if the spindexer state is 2 and we see a then end this pickup
