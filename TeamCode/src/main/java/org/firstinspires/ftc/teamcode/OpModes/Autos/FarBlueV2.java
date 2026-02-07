@@ -292,7 +292,7 @@ public class FarBlueV2 extends LinearOpMode {
                         timer.reset();
                         break;
                     }
-                    if (pods.holdPosition(5, 37.5, 90, pickupBallSpeed + 0.2)) {
+                    if (pods.holdPosition(7, 37.5, 90, pickupBallSpeed + 0.2)) {
                         //stop intake when position is reached
                         turret.setIntakeSpeed(0);
                         AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;
@@ -336,13 +336,11 @@ public class FarBlueV2 extends LinearOpMode {
                     if (pods.holdPosition(56, 76, 90, regularPathSpeed)) {
                         AutoState = AutonomousState.SHOOT_3;
                         timer.reset();
-                        timer.startTime();
                         break;
                     }
                     if (timer.seconds() > 1.4) {
                         AutoState = AutonomousState.SHOOT_3;
                         timer.reset();
-                        timer.startTime();
                         break;
                     } else {
                         pods.holdPosition(56, 76, 90, regularPathSpeed);
@@ -352,7 +350,7 @@ public class FarBlueV2 extends LinearOpMode {
                     }
 
                 case SHOOT_3:
-                    if(timer.seconds() > 0.3) {
+                    if(timer.seconds() > 0.4) {
                         turret.setIntakeSpeed(0.5);
                         turret.setTurretUsingVelAim();
                         drivetrain.drive(0, 0, 0);
@@ -385,7 +383,8 @@ public class FarBlueV2 extends LinearOpMode {
                                 break;
                             }
                         }
-                    }else{
+                    }
+                    else{
                         break;
                     }
                 case PARK:
@@ -401,9 +400,10 @@ public class FarBlueV2 extends LinearOpMode {
                     }
 
 
-                    if (runtime.seconds() > 28) {
-                        AutoState = AutonomousState.PARK;
-                    }
+
+            }
+            if (runtime.seconds() > 28) {
+                AutoState = AutonomousState.PARK;
             }
 
         }

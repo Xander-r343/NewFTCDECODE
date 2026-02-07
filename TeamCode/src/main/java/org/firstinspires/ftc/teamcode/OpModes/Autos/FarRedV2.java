@@ -350,7 +350,7 @@ public class FarRedV2 extends LinearOpMode {
                     }
 
                 case SHOOT_3:
-                    if(timer.seconds() > 0.3) {
+                    if(timer.seconds() > 0.4) {
                         turret.setIntakeSpeed(0.5);
                         turret.setTurretUsingVelAim();
                         drivetrain.drive(0, 0, 0);
@@ -383,7 +383,8 @@ public class FarRedV2 extends LinearOpMode {
                                 break;
                             }
                         }
-                    }else{
+                    }
+                    else{
                         break;
                     }
                 case PARK:
@@ -399,9 +400,10 @@ public class FarRedV2 extends LinearOpMode {
                     }
 
 
-                    if (runtime.seconds() > 28) {
-                        AutoState = AutonomousState.PARK;
-                    }
+
+            }
+            if (runtime.seconds() > 28) {
+                AutoState = AutonomousState.PARK;
             }
 
         }
