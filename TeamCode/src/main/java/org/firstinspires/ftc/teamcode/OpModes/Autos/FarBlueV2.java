@@ -164,7 +164,7 @@ public class FarBlueV2 extends LinearOpMode {
                         AutoState = AutonomousState.DRIVE_BACK_FROM_FAR_PICKUP;
                         timer.reset();
                     }
-                    if (pods.holdPosition(9, 55, 90, pickupBallSpeed + 0.25)) {
+                    if (pods.holdPosition(10, 55, 90, pickupBallSpeed + 0.25)) {
                         AutoState = AutonomousState.DRIVE_BACK_FROM_FAR_PICKUP;
                         timer.reset();
                     }
@@ -297,7 +297,7 @@ public class FarBlueV2 extends LinearOpMode {
                         timer.reset();
                         break;
                     }
-                    if (pods.holdPosition(10, 37.5, 90, pickupBallSpeed + 0.2)) {
+                    if (pods.holdPosition(11, 37.5, 90, pickupBallSpeed + 0.2)) {
                         //stop intake when position is reached
                         turret.setIntakeSpeed(0);
                         AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;
