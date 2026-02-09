@@ -104,7 +104,7 @@ public class OdoPods {
     }
 
     public double getVelH() {
-        return pinpoint.getHeadingVelocity();
+      return pinpoint.getHeadingVelocity();
     }
     public double getVelX(){return  pinpoint.getVelX()/25.4;}
     public double getVelY(){return  pinpoint.getVelY()/25.4;}

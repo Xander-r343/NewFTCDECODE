@@ -64,6 +64,7 @@ public class TurretAimTester extends OpMode {
         timer = new ElapsedTime();
         spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
         spindexer.reloadFlickerServo();
+        turret.setTurretOffset(0);
     }
 
     @Override
@@ -73,29 +74,17 @@ public class TurretAimTester extends OpMode {
         currentGamepad1.copy(gamepad1);
         previousGamepad2.copy(currentGamepad2);
         currentGamepad2.copy(gamepad2);
+            turret.turretAutoAimUsingGoalScalar();
 
-        //spindexer controls for FIRING:
-        //attack (avdacnce)
-        if(gamepad1.aWasReleased()){
-            enableFiring = !enableFiring;
-        }
-        //update
-        values = AimbotV2.getValues(aimbots.calculateSideLengthUsingPods());
-        telemetry.addData("heading", aimbots.pods.getHeading());
-        telemetry.addData("x", aimbots.pods.getX());
-        telemetry.addData("y", aimbots.pods.getY());
 
-        if(enableFiring) {
-            hoodAngle = values[0] + 0.1;
-            turret.setTurretUsingVelAim();
-        }
+        aimbots.update();
         drivetrain.drive(-gamepad1.left_stick_y * 1, 1 * gamepad1.left_stick_x, gamepad1.right_stick_x * 0.8);
+
+
         spindexer.updateState();
-        turret.setHoodLaunchAngle(hoodAngle);
         telemetry.update();
         aimbots.update();
         turret.update();
-
 
     }
 }

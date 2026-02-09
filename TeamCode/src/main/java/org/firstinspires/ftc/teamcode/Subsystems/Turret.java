@@ -131,6 +131,17 @@ public class    Turret {
         double correctedHeadingPos = aimbots.pods.getVelH() * angularScalar;
         setTurretPositionDegrees(-Math.toDegrees(Math.atan2(aimbots.targetX- correctedXPos, aimbots.targetY - correctedYPos) +correctedHeadingPos),1);
     }
+    public void turretAutoAimUsingGoalScalar(){
+        //scalars
+        double goalDistanceMax = 110;
+        double XYScalar = 0.6;
+        double angularScalar = 0.2;
+        //correct the heading, x, and y controllers based on current velocity
+        double correctedXPos = aimbots.pods.getX() +((1/(aimbots.pods.getX()/goalDistanceMax))*(aimbots.pods.getVelX()* XYScalar));
+        double correctedYPos = aimbots.pods.getY() + ((1/(aimbots.pods.getY()/goalDistanceMax))*(aimbots.pods.getVelY()* XYScalar));
+        double correctedHeadingPos = aimbots.pods.getVelH() * angularScalar;
+        setTurretPositionDegrees(-Math.toDegrees(Math.atan2(aimbots.targetX- correctedXPos, aimbots.targetY - correctedYPos) +correctedHeadingPos),1);
+    }
 
     /**
      * sets the hood to a specific launch angle
