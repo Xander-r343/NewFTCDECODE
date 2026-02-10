@@ -1,0 +1,253 @@
+package org.firstinspires.ftc.teamcode.OpModes.Autos;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.Configs.Config;
+import org.firstinspires.ftc.teamcode.Configs.RedAutoPaths;
+import org.firstinspires.ftc.teamcode.Sensors.OdoPods;
+import org.firstinspires.ftc.teamcode.Subsystems.Aimbots;
+import org.firstinspires.ftc.teamcode.Subsystems.MecanumDrivetrain;
+import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.Subsystems.Spindexer;
+import org.firstinspires.ftc.teamcode.Subsystems.Turret;
+import org.firstinspires.ftc.teamcode.Utilities.AimbotV2;
+
+@Autonomous(name = "Close Auto Red V2.5.1")
+public class CloseRedV3 extends LinearOpMode {
+    Servo rgb;
+    ShooterSubsystem robotSubsystem;
+    OdoPods pods;
+    MecanumDrivetrain drivetrain;
+    RedAutoPaths pathDatabase;
+    Object Xpos;
+    Object Ypos;
+    Object Headingpos;
+    Object Alliance;
+    Config config;
+    private AutonomousState AutoState;
+    ElapsedTime timer;
+    double speed;
+    double time;
+    Aimbots aimbots;
+    private ElapsedTime runtime = new ElapsedTime();
+    private ElapsedTime pickupTimer = new ElapsedTime();
+
+    int tagID;
+    Turret turret;
+    Spindexer spindexer;
+    double [] values;
+    boolean stopAiming = false;
+    double pickupBallSpeed = 0.33;
+    double regularPathSpeed = 1.0;
+    public int motifNumber = 0;
+    int errorSpeed = 100;
+
+    private enum  AutonomousState{
+        READ_APRILTAG, SHOOT_1, DRIVE_TO_PICKUP_CLOSE, PICKUP_CLOSE, DRIVE_AWAY_FROM_GATE, DRIVE_INTO_GATE, DRIVE_BACK_FROM_CLOSE,
+        SHOOT_2,DRIVE_TO_PICKUP_MIDDLE, PICKUP_MIDDLE, DRIVE_BACK_FROM_MIDDLE,
+        SHOOT_3, DRIVE_TO_PICKUP_FAR, PICKUP_FAR, DRIVE_BACK_FROM_FAR, PARK
+
+    }
+
+    @Override
+    public void runOpMode() throws InterruptedException {
+        drivetrain = new MecanumDrivetrain(1, hardwareMap);
+        pods = new OdoPods(hardwareMap, drivetrain);
+        pathDatabase = new RedAutoPaths();
+        config = new Config();//intialize blackboard objects
+        //initialize odopods by using the config class
+        pods.setPosition(110, 135.5, 0);
+        timer = new ElapsedTime();
+        AutoState = AutonomousState.READ_APRILTAG;
+        aimbots = new Aimbots(config.RedAlliance, pods, hardwareMap);
+        turret = new Turret(hardwareMap, config.RedAlliance, aimbots, telemetry);
+        spindexer = new Spindexer(hardwareMap, runtime, telemetry);
+        spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_FIRE);
+        // store alliance and position info for Teleop
+        blackboard.put(config.AllianceKey, config.RedAlliance);
+        blackboard.put(config.turretOffsetKey, turret.getTurretPositionDegreesNotOffField());
+
+        spindexer.reloadFlickerServo();
+        waitForStart();
+        runtime.reset();
+        runtime.startTime();
+        timer.reset();
+
+        // Main loop
+        while (opModeIsActive()) {
+            switch (AutoState){
+                case READ_APRILTAG:
+                    if(pods.holdPosition(90,100,0,1)){
+                        AutoState = AutonomousState.SHOOT_1;
+                        break;
+                    }
+                    else {
+                        turret.pipeLineSwitch(2);
+                        if (turret.getFidicualResults() != Config.GPP || turret.getFidicualResults() != Config.PGP ||
+                                turret.getFidicualResults() != Config.PPG && motifNumber != 0) {
+                            motifNumber = turret.getFidicualResults();
+                        }
+                        if(motifNumber != 0){
+                            turret.turretAutoAimUsingGoalScalar();
+                        }
+                        break;
+                    }
+                case SHOOT_1:
+                    if(spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
+                            Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)){
+                        AutoState = AutonomousState.DRIVE_TO_PICKUP_CLOSE;
+                    }else{
+                        break;
+                    }
+                case DRIVE_TO_PICKUP_CLOSE:
+                    if(pods.holdPosition(101,84,-90,1)){
+                        AutoState = AutonomousState.PICKUP_CLOSE;
+                        //reset time
+                        timer.reset();
+                        break;
+                    }else{
+                        break;
+                    }
+                case PICKUP_CLOSE:
+                    turret.setIntakeSpeed(1);
+                    //if odo is at position or timer runs out
+                    if(pods.holdPosition(128,84,-90,1)|| timer.seconds() > 2.5){
+                        AutoState = AutonomousState.DRIVE_AWAY_FROM_GATE;
+                    }
+                    else{
+                        if (spindexer.getBallColorImmediately() != Spindexer.color.UNDECTED && pickupTimer.seconds() > 0.01) {
+                            //if the spindexer state is 0 and we see a ball move to 1
+                            if (spindexer.getState() == Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) {
+                                pickupTimer.reset();
+                                spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
+                                pods.update();
+                                timer.reset();
+                                break;
+                            }
+                            //if the spindexer state is 1 and we see a ball move to 2
+                            else if (spindexer.getState() == Spindexer.SpindexerRotationalState.SLOT_0_PICKUP && pickupTimer.seconds() > 0.05) {
+                                spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_1_PICKUP);
+                                pickupTimer.reset();
+                                pods.update();
+                                timer.reset();
+                                break;
+                            }
+                            //if the spindexer state is 2 and we see a then end this pickup
+                            else if (spindexer.getState() == Spindexer.SpindexerRotationalState.SLOT_1_PICKUP && pickupTimer.seconds() > 0.09) {
+                                spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_FIRE);
+                                AutoState = AutonomousState.DRIVE_AWAY_FROM_GATE;
+                                turret.setIntakeSpeed(0);
+                                timer.reset();
+                                break;
+                            }
+                        }
+                    }
+                case DRIVE_AWAY_FROM_GATE:
+                    turret.setIntakeSpeed(0);
+                    if(pods.holdPosition(120,76,-90,0.6)){
+                        AutoState = AutonomousState.DRIVE_INTO_GATE;
+                        break;
+                    }
+                    else{
+                        break;
+                    }
+                case DRIVE_INTO_GATE:
+                    if(pods.holdPosition(128,75,0,1)){
+                        AutoState = AutonomousState.DRIVE_INTO_GATE;
+                        timer.reset();
+                        break;
+                    }
+                    else{
+                        break;
+                    }
+                case DRIVE_BACK_FROM_CLOSE:
+                    if(pods.holdPosition(85,76,-90,1) || timer.seconds() > 2){
+                        AutoState = AutonomousState.SHOOT_2;
+                        break;
+                    }else{
+                        turret.turretAutoAimUsingGoalScalar();
+                        break;
+                    }
+                case SHOOT_2:
+                    if(spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
+                            Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)){
+                        AutoState = AutonomousState.DRIVE_TO_PICKUP_MIDDLE;
+                    }else{
+                        break;
+                    }
+                case DRIVE_TO_PICKUP_MIDDLE:
+                    if(pods.holdPosition(103,59.5,0,1)){
+                        AutoState = AutonomousState.PICKUP_MIDDLE;
+                        timer.reset();
+                        break;
+                    }
+                    else{
+                        break;
+                    }
+                case PICKUP_MIDDLE:
+                    turret.setIntakeSpeed(1);
+                    //if odo is at position or timer runs out
+                    if(pods.holdPosition(134,59.5,-90,1)|| timer.seconds() > 2.5){
+                        AutoState = AutonomousState.DRIVE_AWAY_FROM_GATE;
+                    }
+                    else{
+                        if (spindexer.getBallColorImmediately() != Spindexer.color.UNDECTED && pickupTimer.seconds() > 0.01) {
+                            //if the spindexer state is 0 and we see a ball move to 1
+                            if (spindexer.getState() == Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) {
+                                pickupTimer.reset();
+                                spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
+                                pods.update();
+                                timer.reset();
+                                break;
+                            }
+                            //if the spindexer state is 1 and we see a ball move to 2
+                            else if (spindexer.getState() == Spindexer.SpindexerRotationalState.SLOT_0_PICKUP && pickupTimer.seconds() > 0.05) {
+                                spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_1_PICKUP);
+                                pickupTimer.reset();
+                                pods.update();
+                                timer.reset();
+                                break;
+                            }
+                            //if the spindexer state is 2 and we see a then end this pickup
+                            else if (spindexer.getState() == Spindexer.SpindexerRotationalState.SLOT_1_PICKUP && pickupTimer.seconds() > 0.09) {
+                                spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_FIRE);
+                                AutoState = AutonomousState.DRIVE_BACK_FROM_CLOSE;
+                                turret.setIntakeSpeed(0);
+                                timer.reset();
+                                break;
+                            }
+                        }
+                    }
+                case DRIVE_BACK_FROM_MIDDLE:
+                    turret.setIntakeSpeed(0);
+                    if(pods.holdPosition(85,75,0,1)){
+                        AutoState = AutonomousState.PICKUP_MIDDLE;
+                        timer.reset();
+                        break;
+                    }
+                    else{
+                        break;
+                    }
+                case SHOOT_3:
+                    if(spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
+                            Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)){
+                        AutoState = AutonomousState.DRIVE_TO_PICKUP_FAR;
+                    }else{
+                        break;
+                    }
+                case DRIVE_TO_PICKUP_FAR:
+
+
+            }
+        }
+
+        values = AimbotV2.getValues(aimbots.calculateSideLengthUsingPods());
+        pods.update();
+        aimbots.update();
+        turret.update();
+        spindexer.updateState();
+    }
+}
