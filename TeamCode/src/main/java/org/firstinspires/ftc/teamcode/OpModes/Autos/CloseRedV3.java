@@ -79,6 +79,7 @@ public class CloseRedV3 extends LinearOpMode {
         // Main loop
         while (opModeIsActive()) {
             switch (AutoState) {
+                //get the motif from the apriltag
                 case READ_APRILTAG:
                     if (pods.holdPosition(90, 100, 0, 1) || timer.seconds() > 1.4) {
                         AutoState = AutonomousState.SHOOT_1;
@@ -95,6 +96,7 @@ public class CloseRedV3 extends LinearOpMode {
                         }
                         break;
                     }
+                    //shoot the first 3 balls and it's unsorted
                 case SHOOT_1:
                     if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
                             Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
@@ -104,6 +106,7 @@ public class CloseRedV3 extends LinearOpMode {
                     } else {
                         break;
                     }
+                    //drive right in front of the has mark to prepare the pickup
                 case DRIVE_TO_PICKUP_CLOSE:
                     if (pods.holdPosition(101, 84, -90, 1) || timer.seconds() > 1.6) {
                         AutoState = AutonomousState.PICKUP_CLOSE;
@@ -113,6 +116,7 @@ public class CloseRedV3 extends LinearOpMode {
                     } else {
                         break;
                     }
+                    //drive into the close pickup, spindex and intake
                 case PICKUP_CLOSE:
                     turret.setIntakeSpeed(1);
                     //if odo is at position or timer runs out
@@ -148,6 +152,7 @@ public class CloseRedV3 extends LinearOpMode {
                             }
                         }
                     }
+                    //drive back to prepare to open the gate
                 case DRIVE_AWAY_FROM_GATE:
                     turret.setIntakeSpeed(0);
                     if (pods.holdPosition(120, 76, -90, 0.6) || timer.seconds() > 0.8) {
@@ -157,6 +162,7 @@ public class CloseRedV3 extends LinearOpMode {
                     } else {
                         break;
                     }
+                    //open the gate, let 3 artifacts out
                 case DRIVE_INTO_GATE:
                     if (pods.holdPosition(128, 75, 0, 1) || timer.seconds() > 0.6) {
                         AutoState = AutonomousState.DRIVE_BACK_FROM_CLOSE;
@@ -165,6 +171,7 @@ public class CloseRedV3 extends LinearOpMode {
                     } else {
                         break;
                     }
+                    //drive back after opening the gate and picking up 3 artifacts
                 case DRIVE_BACK_FROM_CLOSE:
                     if (pods.holdPosition(85, 76, -90, 1) || timer.seconds() > 1.5) {
                         AutoState = AutonomousState.SHOOT_2;
@@ -174,6 +181,7 @@ public class CloseRedV3 extends LinearOpMode {
                         turret.turretAutoAimUsingGoalScalar();
                         break;
                     }
+                    //shoot 3 balls for the second time
                 case SHOOT_2:
                     if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
                             Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
@@ -183,6 +191,7 @@ public class CloseRedV3 extends LinearOpMode {
                     } else {
                         break;
                     }
+                    //drive to the sport right in front of the hash mark
                 case DRIVE_TO_PICKUP_MIDDLE:
                     if (pods.holdPosition(103, 59.5, 0, 1)) {
                         AutoState = AutonomousState.PICKUP_MIDDLE;
@@ -191,6 +200,7 @@ public class CloseRedV3 extends LinearOpMode {
                     } else {
                         break;
                     }
+                    //intake 3 balls and spindex them
                 case PICKUP_MIDDLE:
                     turret.setIntakeSpeed(1);
                     //if odo is at position or timer runs out
@@ -226,6 +236,7 @@ public class CloseRedV3 extends LinearOpMode {
                             }
                         }
                     }
+                    //drive back from the wall after intaking 3 balls
                 case DRIVE_BACK_FROM_MIDDLE:
                     turret.setIntakeSpeed(0);
                     if (pods.holdPosition(85, 75, 0, 1)) {
@@ -235,6 +246,7 @@ public class CloseRedV3 extends LinearOpMode {
                     } else {
                         break;
                     }
+                    //shoot 3 balls for the third time, so total is 9 balls
                 case SHOOT_3:
                     if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
                             Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
@@ -244,6 +256,7 @@ public class CloseRedV3 extends LinearOpMode {
                     } else {
                         break;
                     }
+                    //drive right in front of the pickup
                 case DRIVE_TO_PICKUP_FAR:
                     turret.setIntakeSpeed(1);
                     if (pods.holdPosition(100, 35.5, -90, 1)) {
@@ -254,6 +267,7 @@ public class CloseRedV3 extends LinearOpMode {
                     } else {
                         break;
                     }
+                    //actually pickup and spindex the balls while driving
                 case PICKUP_FAR:
                     if (spindexer.getBallColorImmediately() != Spindexer.color.UNDECTED && pickupTimer.seconds() > 0.01) {
                         //if the spindexer state is 0 and we see a ball move to 1
@@ -281,6 +295,7 @@ public class CloseRedV3 extends LinearOpMode {
                             break;
                         }
                     }
+                    //drive back from the wall to go fire 3 balls after we just picked them up
                 case DRIVE_BACK_FROM_FAR:
                     turret.setIntakeSpeed(1);
                     if (pods.holdPosition(100, 35.5, -90, 1) || timer.seconds() > 1.6) {
@@ -291,6 +306,7 @@ public class CloseRedV3 extends LinearOpMode {
                     } else {
                         break;
                     }
+                    //4th shoot, so shoot 3 balls the third time
                 case SHOOT_4:
                     if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
                             Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)) {
@@ -301,7 +317,9 @@ public class CloseRedV3 extends LinearOpMode {
                         break;
                     }
                 case PARK:
+                    //stop turret from auto aiming at the goal
                     stopAiming = false;
+                    //hold odometry right next to the gate so we can open the gate right after auto
                     pods.holdPosition(119, 72, 0,1);
                     turret.setTurretPositionDegrees(0,1);
 
