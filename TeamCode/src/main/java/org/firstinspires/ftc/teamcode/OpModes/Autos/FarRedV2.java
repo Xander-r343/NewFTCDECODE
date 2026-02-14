@@ -107,7 +107,7 @@ public class FarRedV2 extends LinearOpMode {
                         turret.setTurretUsingVelAim();
                         break;
                     } else {
-                        pods.holdPosition(88, 73, 0, 1);
+                        pods.holdPosition(88, 14, 0, 1);
                         turret.setTurretUsingVelAim();
                         break;
                     }
