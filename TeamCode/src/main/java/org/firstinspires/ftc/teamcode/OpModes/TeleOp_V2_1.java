@@ -62,12 +62,7 @@ public class TeleOp_V2_1 extends OpMode {
         timer = new ElapsedTime();
         spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
         spindexer.reloadFlickerServo();
-       if((int)blackboard.get(config.AllianceKey )== config.RedAlliance) {
-            turret.setTurretOffset(((double) blackboard.get(config.turretOffsetKey)));
-        }
-        else if ((int)blackboard.get(config.AllianceKey )== config.BlueAlliance) {
-            turret.setTurretOffset((-((double)blackboard.get(config.turretOffsetKey))));
-        }
+        turret.setTurretStaringAngle(-(double)(blackboard.get(config.turretOffsetKey)));
     }
 
     @Override
@@ -260,10 +255,12 @@ public class TeleOp_V2_1 extends OpMode {
         telemetry.addData("e", turret.getRpm());
         telemetry.addData("target vel", values[1]);
         telemetry.addData("heading", aimbots.pods.getHeading());
+        telemetry.addData("hood", hoodAngle);
         telemetry.addData("x", aimbots.pods.getX());
         telemetry.addData("y", aimbots.pods.getY());
         telemetry.addData("spin", spindexer.getState());
         telemetry.addData("flik", spindexer.getFlickerState());
+        telemetry.addData("dist", aimbots.calculateSideLengthUsingPods());
         if(!manualFlywheel) {
             vel = (int)(values[1]);
             hoodAngle = values[0] + 0.1;

@@ -114,7 +114,9 @@ public class CloseRedV3 extends LinearOpMode {
                     }
                     //drive right in front of the has mark to prepare the pickup
                 case DRIVE_TO_PICKUP_CLOSE:
-                    if (pods.holdPosition(101, 86, -90, 1) || timer.seconds() > 4) {
+                    turret.setIntakeSpeed(1);
+                    spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_2_PICKUP);
+                    if (pods.holdPosition(101, 84, -90, 1) || timer.seconds() > 4) {
                         AutoState = AutonomousState.PICKUP_CLOSE;
                         //reset time
                         timer.reset();
@@ -126,59 +128,38 @@ public class CloseRedV3 extends LinearOpMode {
                     //drive into the close pickup, spindex and intake
                 case PICKUP_CLOSE:
                     //if odo is at position or timer runs out
-                    if (pods.holdPosition(136, 86, -90, 0.7) || timer.seconds() > 2) {
-                        AutoState = AutonomousState.DRIVE_AWAY_FROM_GATE;
+                    if (pods.holdPosition(136, 84, -90, 0.4) && timer.seconds() > 2) {
+                        AutoState = AutonomousState.DRIVE_BACK_FROM_CLOSE;
                         timer.reset();
                         break;
                     }
+
                     else {
-                        turret.setIntakeSpeed(1);
-                        if (spindexer.getBallColorImmediately() != Spindexer.color.UNDECTED && pickupTimer.seconds() > 0.01) {
+                       if (spindexer.getBallColorImmediately() != Spindexer.color.UNDECTED && pickupTimer.seconds() > 0.01) {
                             //if the spindexer state is 0 and we see a ball move to 1
                             if (spindexer.getState() == Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) {
                                 pickupTimer.reset();
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
-                                pods.update();
                                 break;
                             }
                             //if the spindexer state is 1 and we see a ball move to 2
                             else if (spindexer.getState() == Spindexer.SpindexerRotationalState.SLOT_0_PICKUP && pickupTimer.seconds() > 0.05) {
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_1_PICKUP);
                                 pickupTimer.reset();
-                                pods.update();
                                 break;
                             }
                             //if the spindexer state is 2 and we see a then end this pickup
                             else if (spindexer.getState() == Spindexer.SpindexerRotationalState.SLOT_1_PICKUP && pickupTimer.seconds() > 0.09) {
                                 spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_FIRE);
-                                AutoState = AutonomousState.DRIVE_AWAY_FROM_GATE;
+                                AutoState = AutonomousState.DRIVE_BACK_FROM_CLOSE;
                                 timer.reset();
                                 break;
                             }
                         }
-                    }
-                    //drive back to prepare to open the gate
-                case DRIVE_AWAY_FROM_GATE:
-                    if (pods.holdPosition(120, 76, -90, 1) && timer.seconds() > 0.8) {
-                        turret.setIntakeSpeed(0);
-                        AutoState = AutonomousState.DRIVE_INTO_GATE;
-                        timer.reset();
-                        break;
-                    } else {
-                        pods.update();
+                        pods.holdPosition(137, 84, -90, pickupBallSpeed + 0.25);
                         break;
                     }
-                    //open the gate, let 3 artifacts out
-                case DRIVE_INTO_GATE:
-                    if (pods.holdPosition(133, 75, 0, 1)||timer.seconds() > 1.5) {
-                        AutoState = AutonomousState.DRIVE_BACK_FROM_CLOSE;
-                        timer.reset();
-                        break;
-                    } else {
-                        pods.update();
-                        break;
-                    }
-                    //drive back after opening the gate and picking up 3 artifacts
+
                 case DRIVE_BACK_FROM_CLOSE:
                     if (pods.holdPosition(85, 76, -90, 1) || timer.seconds() > 1.5) {
                         AutoState = AutonomousState.SHOOT_2;
@@ -208,7 +189,6 @@ public class CloseRedV3 extends LinearOpMode {
                         timer.reset();
                         break;
                     } else {
-                        pods.update();
                         break;
                     }
                     //intake 3 balls and spindex them

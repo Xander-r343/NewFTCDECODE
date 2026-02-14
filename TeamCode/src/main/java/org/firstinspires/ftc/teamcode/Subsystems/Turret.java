@@ -25,7 +25,7 @@ import dev.nextftc.control.feedback.PIDCoefficients;
 import dev.nextftc.control.feedforward.BasicFeedforwardParameters;
 @Configurable
 public class    Turret {
-    public static PIDCoefficients pidC = new PIDCoefficients(0.012, 0.0, 0.0);
+    public static PIDCoefficients pidC = new PIDCoefficients(0.009, 0.0, 0.0);
 
     public static BasicFeedforwardParameters ffCoefs = new BasicFeedforwardParameters(0.000006493506494, 0.0, 0.037);
 
@@ -44,6 +44,7 @@ public class    Turret {
     boolean aimContinuously;
     Telemetry telemetry;
     ControlSystem controlSystem;
+    private double startingAngle = 0;
     double turretOffset = 0;
     public Turret(@NonNull HardwareMap hardwareMap, int alliance, Aimbots givenAimbots, Telemetry tel){
         //initalize turret servos and motor
@@ -100,7 +101,7 @@ public class    Turret {
         else if(aimbots.pods.getHeading() -(AngleOfTarget)  > 135){
             targetPose = 135;
         }
-        turretRotater.setTargetPosition((int)(((targetPose) - aimbots.pods.getHeading() -turretOffset)*config.ticksPerDegree));
+        turretRotater.setTargetPosition((int)((((targetPose)+startingAngle) - aimbots.pods.getHeading())*config.ticksPerDegree));
         //sets the motor to runnnn
         turretRotater.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         //sets power to given power
@@ -109,7 +110,7 @@ public class    Turret {
 
 
     public double getTurretPositionDegreesNotOffField(){
-        return ((turretRotater.getCurrentPosition()/config.ticksPerDegree));
+        return (turretRotater.getCurrentPosition()/config.ticksPerDegree+ startingAngle);
     }
     public void turretSetIdealAngleUsingLLandPods(){
         setTurretPositionDegrees(aimbots.getIdealAngle(),1);
@@ -237,6 +238,9 @@ public class    Turret {
     }
     public void setTurretOffset(double givenAngle){
         turretOffset = givenAngle;
+    }
+    public void setTurretStaringAngle(double angle){
+        startingAngle = angle;
     }
     public void pipeLineSwitch(int targetPipeline){
         limelight.pipelineSwitch(targetPipeline);
