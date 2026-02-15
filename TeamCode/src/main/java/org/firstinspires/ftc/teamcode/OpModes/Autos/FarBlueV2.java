@@ -238,7 +238,7 @@ public class FarBlueV2 extends LinearOpMode {
                                 break;
                             }
                         } else if (motifNumber == Config.PGP) {
-                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_0_FIRE,
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
                                     Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 150)) {
                                 AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
                                 timer.reset();
@@ -252,8 +252,8 @@ public class FarBlueV2 extends LinearOpMode {
                                 break;
                             }
                         } else if (motifNumber == Config.PPG) {
-                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
-                                    Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 150)) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_0_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 150)) {
                                 AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
                                 timer.reset();
                                 break;
@@ -361,8 +361,8 @@ public class FarBlueV2 extends LinearOpMode {
                         drivetrain.drive(0, 0, 0);
                         //fire 3 balls code
                         if (motifNumber == Config.GPP) {
-                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_0_FIRE,
-                                    Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
                                 AutoState = AutonomousState.PARK;
                                 break;
                             } else {
@@ -370,8 +370,8 @@ public class FarBlueV2 extends LinearOpMode {
                                 break;
                             }
                         } else if (motifNumber == Config.PGP) {
-                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_FIRE,
-                                    Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_0_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
                                 AutoState = AutonomousState.PARK;
                                 break;
                             } else {
@@ -379,8 +379,8 @@ public class FarBlueV2 extends LinearOpMode {
                                 break;
                             }
                         } else if (motifNumber == Config.PPG) {
-                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
-                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 100)) {
                                 AutoState = AutonomousState.PARK;
                                 break;
                             } else {
