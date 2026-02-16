@@ -114,6 +114,7 @@ public class TeleOp_V2_1 extends OpMode {
         if (gamepad2.left_trigger > 0.8) {
             spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
                                  Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP);
+            turret.setIntakeSpeed(0.3);
         }
         //flicker manual controls
         if(currentGamepad2.left_bumper && !previousGamepad2.dpad_left && !isFlicking &&
@@ -157,13 +158,12 @@ public class TeleOp_V2_1 extends OpMode {
             turret.setIntakeSpeed(1.0);
             isIntaking = true;
         }
-        else if(gamepad2.right_trigger > 0){
-            turret.setIntakeSpeed(Math.pow(-gamepad2.right_trigger, 1.2));
+        else if(gamepad2.right_trigger > 0.2){
+            turret.setIntakeSpeed(-gamepad2.right_trigger);
         }
         else{
             turret.setIntakeSpeed(0);
         }
-
         if(autoSpindexIntake && spindexer.getBallColorImmediately() != Spindexer.color.UNDECTED && isIntaking){
             if(spindexer.getState() == Spindexer.SpindexerRotationalState.SLOT_2_PICKUP){
                 timer.reset();
@@ -263,7 +263,7 @@ public class TeleOp_V2_1 extends OpMode {
         telemetry.addData("dist", aimbots.calculateSideLengthUsingPods());
         if(!manualFlywheel) {
             vel = (int)(values[1]);
-            hoodAngle = values[0] + 0.1;
+            hoodAngle = values[0];
             turret.setTurretUsingVelAim();
         }
         turret.setFlywheelToRPM(vel);

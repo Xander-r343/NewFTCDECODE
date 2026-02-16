@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Spindexer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Utilities.AimbotV2;
-@Autonomous(name = "Far Zone Red WEIRD")
+@Autonomous(name = "Far Zone Red ILT")
 public class FarRedV2 extends LinearOpMode {
     Servo rgb;
     ShooterSubsystem robotSubsystem;

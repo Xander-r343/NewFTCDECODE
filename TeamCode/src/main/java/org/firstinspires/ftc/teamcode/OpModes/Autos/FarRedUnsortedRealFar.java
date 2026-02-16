@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Spindexer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Utilities.AimbotV2;
-@Autonomous(name = "Far Zone Red Unsorted")
+@Autonomous(name = "Far Zone Red Human & far spike")
 public class FarRedUnsortedRealFar extends LinearOpMode {
     Servo rgb;
     ShooterSubsystem robotSubsystem;
@@ -116,7 +116,6 @@ public class FarRedUnsortedRealFar extends LinearOpMode {
                     //load green in 0 and 2 purples in the other slots TODO
                     drivetrain.drive(0, 0, 0);
                     turret.setIntakeSpeed(0.5);
-                    if (motifNumber == Config.GPP) {
                         if(spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)){
                             AutoState = AutonomousState.DRIVE_TO_PICKUP_FAR;
                             break;
@@ -124,7 +123,7 @@ public class FarRedUnsortedRealFar extends LinearOpMode {
                         else{
                             break;
                         }
-                    }
+
                 case DRIVE_TO_PICKUP_FAR:
                     //strafe to far pickup and turn to orient spike mark before pickuup
                     if (pods.holdPosition(103, 35.5, -90, regularPathSpeed)) {
@@ -261,7 +260,7 @@ public class FarRedUnsortedRealFar extends LinearOpMode {
                     break;
                 case DRIVE_BACK_FROM_MIDDLE_PICKUP:
                     //drive back to fire ball
-                    if (pods.holdPosition(88, 14, -90, regularPathSpeed)) {
+                    if (pods.holdPosition(94, 14, -90, regularPathSpeed)) {
                         AutoState = AutonomousState.SHOOT_2;
                         timer.reset();
                         break;
@@ -271,7 +270,7 @@ public class FarRedUnsortedRealFar extends LinearOpMode {
                         timer.reset();
                         break;
                     } else {
-                        pods.holdPosition(88, 14, -90, regularPathSpeed);
+                        pods.holdPosition(94, 14, -90, regularPathSpeed);
                         pods.update();
                         turret.setTurretUsingVelAim();
                         break;
@@ -279,7 +278,7 @@ public class FarRedUnsortedRealFar extends LinearOpMode {
                 case PARK:
                     if (timer.seconds() > 0.4) {
                         //park outside the far triangle to prepare to open the gate
-                        pods.holdPosition(110, 14, 0, regularPathSpeed);
+                        pods.holdPosition(110, 14, -0, regularPathSpeed);
                         stopAiming = true;
                         turret.setTurretPositionDegrees(0, regularPathSpeed);
                         //shut off flywheel
