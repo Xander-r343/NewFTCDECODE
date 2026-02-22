@@ -278,7 +278,7 @@ public class FarRedNormal extends LinearOpMode {
                     }
                 case DRIVE_TO_MIDDLE_PICKUP:
                     //prepare for the pickup by aligning robot with the spike mark
-                    if (pods.holdPosition(134, 30, 180, regularPathSpeed)) {
+                    if (pods.holdPosition(135, 30, 180, regularPathSpeed)) {
                         timer.reset();
                         pickupTimer.reset();
                         AutoState = AutonomousState.PICKUP_BALL_MIDDLE_PICKUP;
@@ -286,13 +286,13 @@ public class FarRedNormal extends LinearOpMode {
                     }
                     else {
                         pickupTimer.reset();
-                        pods.holdPosition(134, 30, 180, regularPathSpeed);
+                        pods.holdPosition(135, 30, 180, regularPathSpeed);
                         break;
                     }
                 case PICKUP_BALL_MIDDLE_PICKUP:
                     //run through ball to pick it up
                     turret.setIntakeSpeed(1);
-                    if (pods.holdPosition(133, 9, -160, 0.35)) {
+                    if (pods.holdPosition(141, 9, 175, 0.3)) {
                         //stop intake when position is reached
                         turret.setIntakeSpeed(0);
                         AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;
