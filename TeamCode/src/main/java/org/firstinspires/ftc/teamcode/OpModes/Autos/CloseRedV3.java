@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Spindexer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Utilities.AimbotV2;
 
-@Autonomous(name = "Close Auto Red 12")
+@Autonomous(name = "Close Auto Red 9 sorted")
 public class CloseRedV3 extends LinearOpMode {
     Servo rgb;
     ShooterSubsystem robotSubsystem;
@@ -53,6 +53,8 @@ public class CloseRedV3 extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
+        int iFidicualResult = 0;
+
         drivetrain = new MecanumDrivetrain(1, hardwareMap);
         pods = new OdoPods(hardwareMap, drivetrain);
         pathDatabase = new RedAutoPaths();
@@ -79,15 +81,21 @@ public class CloseRedV3 extends LinearOpMode {
             switch (AutoState) {
                 //get the motif from the apriltag
                 case READ_APRILTAG:
+                    //drive to firing spot 1
                     if (pods.holdPosition(90, 100, 0, 1) && timer.seconds() > 1.4) {
+                        if(motifNumber == 0){
+                            motifNumber = Config.GPP;
+                        }
                        AutoState = AutonomousState.SHOOT_1;
                         timer.reset();
                         break;
                     } else {
+                        //only read the apriltag once
+                        iFidicualResult = turret.getFidicualResults();
                         turret.pipeLineSwitch(2);
-                        if (turret.getFidicualResults() != Config.GPP || turret.getFidicualResults() != Config.PGP ||
-                                turret.getFidicualResults() != Config.PPG && motifNumber != 0) {
-                            motifNumber = turret.getFidicualResults();
+                        if (iFidicualResult != Config.GPP || iFidicualResult != Config.PGP ||
+                                iFidicualResult != Config.PPG && motifNumber != 0) {
+                            motifNumber = iFidicualResult;
                         }
                         if (motifNumber != 0) {
                             turret.turretAutoAimUsingGoalScalar();
