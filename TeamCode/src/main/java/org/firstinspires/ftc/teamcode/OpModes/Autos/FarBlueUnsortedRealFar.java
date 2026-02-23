@@ -89,7 +89,6 @@ public class FarBlueUnsortedRealFar extends LinearOpMode {
 
         // Main loop
         while (opModeIsActive()) {
-            turret.turretAutoAimUsingGoalScalar();
             values = AimbotV2.getValues(aimbots.calculateSideLengthUsingPods());
             spindexer.updateState();
             pods.update();
@@ -99,6 +98,7 @@ public class FarBlueUnsortedRealFar extends LinearOpMode {
             turret.setServoPoseManaul(1);
             if (!stopAiming) {
                 turret.setFlywheelToRPM((int) (values[1]));
+                turret.turretAutoAimUsingGoalScalar();
             }
             switch (AutoState) {
                 case INIT:
@@ -293,8 +293,8 @@ public class FarBlueUnsortedRealFar extends LinearOpMode {
             if (runtime.seconds() > 28) {
                 AutoState = AutonomousState.PARK;
             }
-
         }
+
 
     }
 }

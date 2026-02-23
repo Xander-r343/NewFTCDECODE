@@ -225,8 +225,8 @@ public class FarBlueNormal extends LinearOpMode {
                         turret.setIntakeSpeed(0.5);
                         turret.setTurretUsingVelAim();
                         if (motifNumber == Config.GPP) {
-                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
-                                    Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 150)) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 150)) {
                                 AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
                                 timer.reset();
                                 break;
@@ -239,8 +239,8 @@ public class FarBlueNormal extends LinearOpMode {
                                 break;
                             }
                         } else if (motifNumber == Config.PGP) {
-                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_FIRE,
-                                    Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 150)) {
+                            if (spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_FIRE,
+                                    Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP) && turret.flywheelIsUpToSpeed((int) (values[1]), errorSpeed + 150)) {
                                 AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
                                 timer.reset();
                                 break;
@@ -278,7 +278,7 @@ public class FarBlueNormal extends LinearOpMode {
                     }
                 case DRIVE_TO_MIDDLE_PICKUP:
                     //prepare for the pickup by aligning robot with the spike mark
-                    if (pods.holdPosition(10, 30, -180, regularPathSpeed)) {
+                    if (pods.holdPosition(10, 35, 170, regularPathSpeed)) {
                         timer.reset();
                         pickupTimer.reset();
                         AutoState = AutonomousState.PICKUP_BALL_MIDDLE_PICKUP;
@@ -286,13 +286,13 @@ public class FarBlueNormal extends LinearOpMode {
                     }
                     else {
                         pickupTimer.reset();
-                        pods.holdPosition(10, 30, -180, regularPathSpeed);
+                        pods.holdPosition(10, 35, 170, regularPathSpeed);
                         break;
                     }
                 case PICKUP_BALL_MIDDLE_PICKUP:
                     //run through ball to pick it up
                     turret.setIntakeSpeed(1);
-                    if (pods.holdPosition(11, 9, 160, 0.35)) {
+                    if (pods.holdPosition(11, 9, 170, 0.6)) {
                         //stop intake when position is reached
                         turret.setIntakeSpeed(0);
                         AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;

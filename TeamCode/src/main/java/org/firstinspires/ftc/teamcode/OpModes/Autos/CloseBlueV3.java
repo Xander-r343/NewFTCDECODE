@@ -81,7 +81,7 @@ public class CloseBlueV3 extends LinearOpMode {
                 //get the motif from the apriltag
                 case READ_APRILTAG:
                     //drive to firing spot 1
-                    if (pods.holdPosition(90, 100, 0, 1) && timer.seconds() > 1.4) {
+                    if (pods.holdPosition(54, 100, 0, 1) && timer.seconds() > 1.4) {
                         if(motifNumber == 0){
                             motifNumber = Config.GPP;
                         }

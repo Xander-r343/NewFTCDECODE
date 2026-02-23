@@ -99,7 +99,7 @@ public class FarRedNormal extends LinearOpMode {
             //should this be moved out of the while loop? They are init values, right?
             turret.setServoPoseManaul(1);
             if (!stopAiming) {
-                turret.setFlywheelToRPM(4600);
+                turret.setFlywheelToRPM(4700);
                 turret.turretAutoAimUsingGoalScalar();
             }
             switch (AutoState) {

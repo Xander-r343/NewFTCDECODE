@@ -89,7 +89,6 @@ public class FarRedUnsortedRealFar extends LinearOpMode {
 
         // Main loop
         while (opModeIsActive()) {
-            turret.turretAutoAimUsingGoalScalar();
             values = AimbotV2.getValues(aimbots.calculateSideLengthUsingPods());
             spindexer.updateState();
             pods.update();
@@ -99,6 +98,7 @@ public class FarRedUnsortedRealFar extends LinearOpMode {
             turret.setServoPoseManaul(1);
             if (!stopAiming) {
                 turret.setFlywheelToRPM((int) (values[1]));
+                turret.turretAutoAimUsingGoalScalar();
             }
             switch (AutoState) {
                 case INIT:
@@ -195,6 +195,7 @@ public class FarRedUnsortedRealFar extends LinearOpMode {
                         break;
                     }
                 case SHOOT_2:
+                    drivetrain.drive(0,0,0);
                     //add shooting code here
                     if(spindexer.fire3Balls(Spindexer.SpindexerRotationalState.SLOT_0_FIRE, Spindexer.SpindexerRotationalState.SLOT_1_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_FIRE, Spindexer.SpindexerRotationalState.SLOT_2_PICKUP)){
                         AutoState = AutonomousState.DRIVE_TO_MIDDLE_PICKUP;
@@ -219,7 +220,7 @@ public class FarRedUnsortedRealFar extends LinearOpMode {
                 case PICKUP_BALL_MIDDLE_PICKUP:
                     //run through ball to pick it up
                     turret.setIntakeSpeed(1);
-                    if (pods.holdPosition(135, 9, -90, 1) && timer.seconds() > 2) {
+                    if (pods.holdPosition(135, 13, -90, 0.6) && timer.seconds() > 2) {
                         //stop intake when position is reached
                         turret.setIntakeSpeed(0);
                         AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE_PICKUP;

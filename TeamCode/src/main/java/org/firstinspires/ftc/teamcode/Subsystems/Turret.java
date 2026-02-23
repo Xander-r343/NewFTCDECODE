@@ -58,7 +58,7 @@ public class    Turret {
         turretRotater.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         turretRotater.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         turretRotater.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        setPIDF_constants(11.0,0,-0.1,6);
+        setPIDF_constants(11.0,0,-0.1,6.0);
         //initalize left motor
         leftFlywheelMotor = hardwareMap.get(DcMotorEx.class, config.newRobotLeftFlywheel);
         leftFlywheelMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
