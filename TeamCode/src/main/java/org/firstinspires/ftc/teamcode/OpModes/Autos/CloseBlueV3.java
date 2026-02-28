@@ -156,7 +156,7 @@ public class CloseBlueV3 extends LinearOpMode {
                     //drive into the close pickup, spindex and intake
                 case PICKUP_CLOSE:
                     //if odo is at position or timer runs out
-                    if (pods.holdPosition(11.3, 84, 90, 0.4) || timer.seconds() > 2) {
+                    if (pods.holdPosition(10, 84, 90, 0.6) || timer.seconds() > 2) {
                         AutoState = AutonomousState.DRIVE_BACK_FROM_CLOSE;
                         timer.reset();
                         break;
@@ -208,7 +208,7 @@ public class CloseBlueV3 extends LinearOpMode {
                     }*/
                 case DRIVE_BACK_FROM_CLOSE:
                     turret.setIntakeSpeed(0.5);
-                    if (pods.holdPosition(59, 76, 90, 1) || timer.seconds() > 1.3) {
+                    if (pods.holdPosition(55, 76, 90, 1) || timer.seconds() > 1.3) {
                         AutoState = AutonomousState.SHOOT_2;
                         timer.reset();
                         break;
@@ -268,13 +268,13 @@ public class CloseBlueV3 extends LinearOpMode {
                     //intake 3 balls and spindex them
                 case PICKUP_MIDDLE:
                     //if odo is at position or timer runs out
-                    if (pods.holdPosition(7.5, 59.5, 90, 0.8) || timer.seconds() > 2.5) {
+                    if (pods.holdPosition(7.5, 59.5, 90, 0.7) || timer.seconds() > 2.5) {
                         AutoState = AutonomousState.DRIVE_BACK_FROM_MIDDLE;
                         timer.reset();
                         break;
                     }
                     else {
-                        pods.holdPosition(10, 59.5, 90, 0.6);
+                        pods.holdPosition(9, 59.5, 90, 0.7);
                         pods.update();
                         if (spindexer.getBallColorImmediately() != Spindexer.color.UNDECTED && pickupTimer.seconds() > 0.01) {
                             //if the spindexer state is 0 and we see a ball move to 1
@@ -306,7 +306,7 @@ public class CloseBlueV3 extends LinearOpMode {
                     //drive back from the wall after intaking 3 balls
                 case DRIVE_BACK_FROM_MIDDLE:
                     turret.setIntakeSpeed(0.5);
-                    if (pods.holdPosition(59, 75, 90, 1)) {
+                    if (pods.holdPosition(55, 75, 90, 1)) {
                         AutoState = AutonomousState.SHOOT_3;
                         timer.reset();
                         break;
