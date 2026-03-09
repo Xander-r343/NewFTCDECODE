@@ -16,7 +16,12 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.2.0'
     implementation 'com.acmerobotics.dashboard:dashboard:0.5.1' // Check GitHub for latest version
     implementation 'dev.nextftc:control:1.0.0'
-    implementation "com.bylazar:fullpanels:1.0.8"
+    implementation 'com.bylazar:fullpanels:1.0.12'
+    implementation 'com.pedropathing:ftc:2.1.0-SNAPSHOT'
+    implementation 'com.pedropathing:telemetry:1.0.0'
 
+}
+configurations.configureEach {
+    resolutionStrategy.cacheChangingModulesFor 0, 'minutes'
 }
 
