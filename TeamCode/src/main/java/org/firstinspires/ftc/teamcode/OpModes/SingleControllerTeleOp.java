@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -8,11 +10,12 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Configs.Config;
 import org.firstinspires.ftc.teamcode.Sensors.OdoPods;
-import org.firstinspires.ftc.teamcode.Subsystems.Aimbots;
 import org.firstinspires.ftc.teamcode.Subsystems.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.Spindexer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Utilities.AimbotV2;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import org.opencv.core.Mat;
 
 @TeleOp(name = "Single ControllerTeleOp V2.1.0", group = "teleop")
 public class SingleControllerTeleOp extends OpMode {
@@ -24,7 +27,7 @@ public class SingleControllerTeleOp extends OpMode {
     MecanumDrivetrain drivetrain;
     OdoPods pods;
     Config config;
-    Aimbots aimbots;
+    Follower follower;
     Turret turret;
     Spindexer spindexer;
     int vel;
@@ -39,16 +42,17 @@ public class SingleControllerTeleOp extends OpMode {
     boolean isIntaking;
     double [] values;
     boolean isParking = false;
+    private boolean driveEnable;
     @Override
     public void init() {
+
         config = new Config();
         //initialize subsystems
-        drivetrain = new MecanumDrivetrain(1, hardwareMap);
-        pods = new OdoPods(hardwareMap, drivetrain);
         // pods.setPosition(72,9,0);
-        aimbots = new Aimbots((int)blackboard.get(config.AllianceKey), pods, hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
+        follower.setStartingPose(new Pose(72, 72, Math.toRadians(90)));
         //rbgIndicator = hardwareMap.get(Servo.class, config.RBGName);
-        turret = new Turret(hardwareMap, (int)blackboard.get(config.AllianceKey), aimbots, telemetry);
+        turret = new Turret(hardwareMap, config.RedAlliance, follower, telemetry);
         //initialize the robotSubsystem class
         //robotSubsystem = new ShooterSubsystem(hardwareMap);
         vel = 0;
@@ -62,11 +66,26 @@ public class SingleControllerTeleOp extends OpMode {
         timer = new ElapsedTime();
         spindexer.moveSpindexerToPos(Spindexer.SpindexerRotationalState.SLOT_0_PICKUP);
         spindexer.reloadFlickerServo();
-        turret.setTurretStaringAngle(-(double)(blackboard.get(config.turretOffsetKey)));
+        //turret.setTurretStaringAngle(-(double)(blackboard.get(config.turretOffsetKey)));
     }
 
     @Override
     public void loop() {
+        follower.update();
+        if(gamepad1.a){
+            follower.startTeleopDrive();
+            driveEnable = !driveEnable;
+        }
+        if(follower.getPose() != null) {
+            values = AimbotV2.getValues(turret.getDistance());
+            turret.setTurretUsingVelAim();
+        } else{
+            values[0] = 0;
+            values[1] = 0;
+        }
+        if(driveEnable) {
+            follower.setTeleOpDrive(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        }
         previousGamepad1.copy(currentGamepad1);
         currentGamepad1.copy(gamepad1);
         previousGamepad2.copy(currentGamepad2);
@@ -216,42 +235,22 @@ public class SingleControllerTeleOp extends OpMode {
             }
         }
         //hold park position
-        if(gamepad1.right_trigger > 0){
-            if((int)blackboard.get(config.AllianceKey) == config.BlueAlliance){
-                pods.holdPosition(105.5,33, 0,1);
-
-            }
-            else if((int)blackboard.get(config.AllianceKey) == config.RedAlliance){
-                pods.holdPosition(38.5,33, 0,1);
-            }
-            isParking = true;
-        }else{
-            isParking = false;
-        }
         if(!isParking) {
             drivetrain.drive(-gamepad1.left_stick_y * 1, 1 * gamepad1.left_stick_x, gamepad1.right_stick_x * 0.8);
         }
         //update
-        values = AimbotV2.getValues(aimbots.calculateSideLengthUsingPods());
-        telemetry.addData("e", turret.getRpm());
-        telemetry.addData("target vel", values[1]);
-        telemetry.addData("heading", aimbots.pods.getHeading());
-        telemetry.addData("hood", hoodAngle);
-        telemetry.addData("x", aimbots.pods.getX());
-        telemetry.addData("y", aimbots.pods.getY());
-        telemetry.addData("spin", spindexer.getState());
-        telemetry.addData("flik", spindexer.getFlickerState());
-        telemetry.addData("dist", aimbots.calculateSideLengthUsingPods());
+
         if(!manualFlywheel) {
             vel = (int)(values[1]);
             hoodAngle = values[0];
-            turret.setTurretUsingVelAim();
+            if(follower.getPose() != null) {
+                turret.setTurretUsingVelAim();
+            }
         }
         turret.setFlywheelToRPM(vel);
         spindexer.updateState();
         turret.setHoodLaunchAngle(hoodAngle);
         telemetry.update();
-        aimbots.update();
         turret.update();
 
 

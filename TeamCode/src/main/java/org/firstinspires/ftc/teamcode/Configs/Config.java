@@ -103,7 +103,7 @@ public class Config {
     public final double ticksPerRevTurretMotor = 360;
     public final double turretTicksLowerLimit = -346;
     public final double turretTicksUpperLimit = 346;
-    public final double ticksPerDegree = 3584.6/360;
+    public final double ticksPerDegree = 2563.3/360;
 
 
     //flywheel names

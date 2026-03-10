@@ -55,7 +55,7 @@ public class Constants {
                 .build();
     }
     public static PinpointConstants localizerConstants = new PinpointConstants()
-            .forwardPodY(7.8)
+            .forwardPodY(7.375)
             .strafePodX(0.0)
             .distanceUnit(DistanceUnit.INCH)
             .hardwareMapName("pinpoint")

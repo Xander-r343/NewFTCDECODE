@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
+import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -8,11 +9,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Configs.Config;
 import org.firstinspires.ftc.teamcode.Sensors.OdoPods;
-import org.firstinspires.ftc.teamcode.Subsystems.Aimbots;
 import org.firstinspires.ftc.teamcode.Subsystems.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.Spindexer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Utilities.AimbotV2;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @TeleOp(name = "TeleOp V2.1.0", group = "teleop")
 public class TeleOp_V2_1 extends OpMode {
@@ -24,9 +25,9 @@ public class TeleOp_V2_1 extends OpMode {
     MecanumDrivetrain drivetrain;
     OdoPods pods;
     Config config;
-    Aimbots aimbots;
     Turret turret;
     Spindexer spindexer;
+    Follower follower;
     int vel;
     ElapsedTime runtimer;
     double hoodAngle;
@@ -46,9 +47,9 @@ public class TeleOp_V2_1 extends OpMode {
         drivetrain = new MecanumDrivetrain(1, hardwareMap);
         pods = new OdoPods(hardwareMap, drivetrain);
        // pods.setPosition(72,9,0);
-        aimbots = new Aimbots((int)blackboard.get(config.AllianceKey), pods, hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
         //rbgIndicator = hardwareMap.get(Servo.class, config.RBGName);
-        turret = new Turret(hardwareMap, (int)blackboard.get(config.AllianceKey), aimbots, telemetry);
+        turret = new Turret(hardwareMap, (int)blackboard.get(config.AllianceKey), follower, telemetry);
         //initialize the robotSubsystem class
         //robotSubsystem = new ShooterSubsystem(hardwareMap);
         vel = 0;
@@ -251,17 +252,9 @@ public class TeleOp_V2_1 extends OpMode {
             drivetrain.drive(-gamepad1.left_stick_y * 1, 1 * gamepad1.left_stick_x, gamepad1.right_stick_x * 0.8);
         }
         //update
-        values = AimbotV2.getValues(aimbots.calculateSideLengthUsingPods());
-        telemetry.addData("e", turret.getRpm());
-        telemetry.addData("target vel", values[1]);
-        telemetry.addData("heading", aimbots.pods.getHeading());
-        telemetry.addData("hood", hoodAngle);
-        telemetry.addData("x", aimbots.pods.getX());
-        telemetry.addData("y", aimbots.pods.getY());
-        telemetry.addData("spin", spindexer.getState());
-        telemetry.addData("flik", spindexer.getFlickerState());
-        telemetry.addData("dist", aimbots.calculateSideLengthUsingPods());
+
         if(!manualFlywheel) {
+            values = AimbotV2.getValues(turret.getDistance());
             vel = (int)(values[1]);
             hoodAngle = values[0];
             turret.setTurretUsingVelAim();
@@ -270,7 +263,6 @@ public class TeleOp_V2_1 extends OpMode {
         spindexer.updateState();
         turret.setHoodLaunchAngle(hoodAngle);
         telemetry.update();
-        aimbots.update();
         turret.update();
 
 
